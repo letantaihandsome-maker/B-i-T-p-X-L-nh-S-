@@ -1,11 +1,14 @@
-"""Frequency-domain DFT and sharpening (high-pass & Laplacian) filters.
+"""Frequency-domain DFT and sharpening (high-pass, Laplacian, unsharp, highboost, homomorphic) filters.
 
 Implements centered 2D Discrete Fourier Transform (DFT + fftshift) and the
-four standard frequency-domain sharpening filters from Digital Image Processing:
+frequency-domain sharpening filters from Digital Image Processing:
 - Ideal High-Pass Filter (IHPF)
 - Butterworth High-Pass Filter (BHPF, order n = 1, 2, ...)
 - Gaussian High-Pass Filter (GHPF)
 - Frequency-Domain Laplacian Filter: H(u, v) = -4 * pi^2 * D(u, v)^2
+- Unsharp Masking (Gaussian mask, k = 1.0)
+- Highboost Filtering (Gaussian mask, k > 1.0)
+- Homomorphic Filtering (illumination-reflectance log-domain filtering)
 """
 
 from __future__ import annotations
@@ -164,3 +167,106 @@ def sharpen_with_laplacian(
     sharpened_norm = f_norm - float(c) * lap_norm
     sharpened_img = np.clip(np.rint(sharpened_norm * 255.0), 0, 255).astype(np.uint8)
     return sharpened_img, lap_norm, lap_spectrum
+
+
+def unsharp_masking_filter(shape: tuple[int, int], d0: float) -> np.ndarray:
+    """Create a frequency-domain Unsharp Masking transfer function H(u, v) = 1 + H_GHP(u, v)."""
+    return 1.0 + gaussian_highpass_filter(shape, d0)
+
+
+def highboost_filter(
+    shape: tuple[int, int], d0: float, k: float = 2.0
+) -> np.ndarray:
+    """Create a frequency-domain Highboost transfer function H(u, v) = 1 + k * H_GHP(u, v)."""
+    if k <= 1.0:
+        raise ValueError(f"Highboost factor k must be > 1.0, got {k}.")
+    return 1.0 + float(k) * gaussian_highpass_filter(shape, d0)
+
+
+def homomorphic_filter(
+    shape: tuple[int, int],
+    d0: float,
+    gamma_l: float = 0.5,
+    gamma_h: float = 2.0,
+    c: float = 1.0,
+) -> np.ndarray:
+    """Create a Homomorphic filter transfer function H(u, v).
+
+    H(u, v) = (gamma_h - gamma_l) * [1 - exp(-c * D^2(u, v) / D0^2)] + gamma_l
+    """
+    if d0 <= 0:
+        raise ValueError(f"Cutoff frequency d0 must be positive, got {d0}.")
+    if gamma_l <= 0 or gamma_h <= gamma_l:
+        raise ValueError(
+            f"Expected 0 < gamma_l < gamma_h, got gamma_l={gamma_l}, gamma_h={gamma_h}."
+        )
+    if c <= 0:
+        raise ValueError(f"Slope constant c must be positive, got {c}.")
+    d = distance_matrix(shape)
+    return (float(gamma_h) - float(gamma_l)) * (
+        1.0 - np.exp(-float(c) * (d ** 2) / (float(d0) ** 2))
+    ) + float(gamma_l)
+
+
+def apply_unsharp_masking(
+    image: np.ndarray,
+    d0: float,
+    shifted_dft: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Sharpen a 2D grayscale image via frequency-domain Unsharp Masking (k = 1.0)."""
+    hp_kernel = gaussian_highpass_filter(image.shape, d0)
+    return sharpen_with_highpass(image, hp_kernel, boost=1.0, shifted_dft=shifted_dft)
+
+
+def apply_highboost_filtering(
+    image: np.ndarray,
+    d0: float,
+    k: float = 2.0,
+    shifted_dft: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Sharpen a 2D grayscale image via frequency-domain Highboost Filtering (k > 1.0)."""
+    if k <= 1.0:
+        raise ValueError(f"Highboost factor k must be > 1.0, got {k}.")
+    hp_kernel = gaussian_highpass_filter(image.shape, d0)
+    return sharpen_with_highpass(image, hp_kernel, boost=k, shifted_dft=shifted_dft)
+
+
+def apply_homomorphic_filtering(
+    image: np.ndarray,
+    d0: float,
+    gamma_l: float = 0.5,
+    gamma_h: float = 2.0,
+    c: float = 1.0,
+    homo_kernel: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Apply Homomorphic Filtering in the log-frequency domain.
+
+    Computes z = ln(1 + f) on f in [0, 255], filters Z(u, v) by H_homo(u, v),
+    restores the global DC mean offset in log space so overall brightness is
+    preserved, and maps back via expm1(s).
+
+    Returns:
+        (filtered_uint8, log_filtered_float, filtered_shifted_spectrum)
+    """
+    if image.ndim != 2:
+        raise ValueError(f"Expected a 2D grayscale image, got shape {image.shape}.")
+    if homo_kernel is None:
+        homo_kernel = homomorphic_filter(
+            image.shape, d0, gamma_l=gamma_l, gamma_h=gamma_h, c=c
+        )
+    if image.shape != homo_kernel.shape:
+        raise ValueError(
+            f"Image shape {image.shape} does not match filter shape {homo_kernel.shape}."
+        )
+
+    z = np.log1p(image.astype(np.float64))
+    z_dft = compute_centered_dft(z)
+    filtered_spectrum = z_dft * homo_kernel
+    s = inverse_centered_dft_float(filtered_spectrum)
+
+    # Preserve global log-luminance DC so gamma_l < 1 compresses spatial
+    # illumination gradients without darkening the entire image.
+    s_adjusted = s + (1.0 - float(gamma_l)) * float(np.mean(z))
+    g_spatial = np.expm1(np.clip(s_adjusted, -10.0, 10.0))
+    filtered_img = np.clip(np.rint(g_spatial), 0, 255).astype(np.uint8)
+    return filtered_img, s_adjusted, filtered_spectrum

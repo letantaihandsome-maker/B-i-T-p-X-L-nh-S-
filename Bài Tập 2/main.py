@@ -9,7 +9,10 @@ Steps implemented:
    - Gaussian High-Pass Filter (GHPF) with D0 in {10, 30, 60}
    - Frequency-Domain Laplacian Filter H(u, v) = -4 * pi^2 * D(u, v)^2
      with sharpening weights c in {0.5, 1.0, 1.5}
-4. Save sharpened outputs into 4 filter folders under `filtered_dataset/` and
+   - Unsharp Masking (Gaussian mask, k = 1.0) with D0 in {10, 30, 60}
+   - Highboost Filtering (Gaussian mask, k = 2.0) with D0 in {10, 30, 60}
+   - Homomorphic Filtering (gamma_L = 0.5, gamma_H = 2.0, c = 1.0) with D0 in {10, 30, 60}
+4. Save sharpened outputs into 7 filter folders under `filtered_dataset/` and
    generate visual comparisons, transfer function plots, and `metrics_summary.csv`
    in `visualizations/`.
 """
@@ -32,10 +35,12 @@ from PIL import Image
 
 from create_dataset import generate_mini_dataset
 from frequency_filters import (
+    apply_homomorphic_filtering,
     butterworth_highpass_filter,
     compute_centered_dft,
     compute_magnitude_spectrum,
     gaussian_highpass_filter,
+    homomorphic_filter,
     ideal_highpass_filter,
     laplacian_frequency_filter,
     sharpen_with_highpass,
@@ -46,12 +51,19 @@ D0_VALUES: tuple[int, ...] = (10, 30, 60)
 BUTTERWORTH_ORDERS: tuple[int, ...] = (1, 2)
 LAPLACIAN_WEIGHTS: tuple[float, ...] = (0.5, 1.0, 1.5)
 HIGHPASS_BOOST: float = 1.0
+HIGHBOOST_K: float = 2.0
+HOMO_GAMMA_L: float = 0.5
+HOMO_GAMMA_H: float = 2.0
+HOMO_C: float = 1.0
 SUPPORTED_EXTENSIONS: set[str] = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
 FILTER_FOLDERS: tuple[str, ...] = (
     "Ideal_Highpass",
     "Butterworth_Highpass",
     "Gaussian_Highpass",
     "Laplace_Frequency",
+    "Unsharp_Masking",
+    "Highboost_Filtering",
+    "Homomorphic_Filtering",
 )
 
 
@@ -62,9 +74,10 @@ class FilterVariant:
     folder_name: str
     variant_label: str
     file_tag: str
-    kind: str  # "highpass" or "laplace"
+    kind: str  # "highpass", "laplace", or "homomorphic"
     kernel_fn: Callable[[tuple[int, int]], np.ndarray]
     param_value: float
+    d0_value: float = 0.0
 
 
 def build_filter_variants(
@@ -121,6 +134,45 @@ def build_filter_variants(
                 kind="laplace",
                 kernel_fn=laplacian_frequency_filter,
                 param_value=c,
+            )
+        )
+    for d0 in d0_values:
+        variants.append(
+            FilterVariant(
+                folder_name="Unsharp_Masking",
+                variant_label=f"Unsharp Masking k=1 (D0={d0})",
+                file_tag=f"UM_D0_{d0}",
+                kind="highpass",
+                kernel_fn=lambda shape, cutoff=d0: gaussian_highpass_filter(shape, cutoff),
+                param_value=1.0,
+                d0_value=float(d0),
+            )
+        )
+    hb_tag = str(HIGHBOOST_K).replace(".", "_")
+    for d0 in d0_values:
+        variants.append(
+            FilterVariant(
+                folder_name="Highboost_Filtering",
+                variant_label=f"Highboost k={HIGHBOOST_K:g} (D0={d0})",
+                file_tag=f"HB_k{hb_tag}_D0_{d0}",
+                kind="highpass",
+                kernel_fn=lambda shape, cutoff=d0: gaussian_highpass_filter(shape, cutoff),
+                param_value=HIGHBOOST_K,
+                d0_value=float(d0),
+            )
+        )
+    for d0 in d0_values:
+        variants.append(
+            FilterVariant(
+                folder_name="Homomorphic_Filtering",
+                variant_label=f"Homomorphic (D0={d0})",
+                file_tag=f"Homo_D0_{d0}",
+                kind="homomorphic",
+                kernel_fn=lambda shape, cutoff=d0: homomorphic_filter(
+                    shape, cutoff, gamma_l=HOMO_GAMMA_L, gamma_h=HOMO_GAMMA_H, c=HOMO_C
+                ),
+                param_value=HOMO_C,
+                d0_value=float(d0),
             )
         )
     return variants
@@ -195,55 +247,77 @@ def save_mini_dataset_overview(image_paths: list[Path], out_path: Path) -> None:
 
 
 def save_filter_transfer_plot(shape: tuple[int, int], out_path: Path) -> None:
-    """Plot 2D transfer functions for IHPF, BHPF (n=1,2), GHPF, and Frequency Laplacian."""
-    fig, axes = plt.subplots(5, 3, figsize=(11, 16))
+    """Plot 2D transfer functions for all frequency-domain sharpening filters."""
+    fig, axes = plt.subplots(7, 3, figsize=(11, 22))
     rows_spec = [
-        ("Ideal HPF", lambda d0: ideal_highpass_filter(shape, d0)),
-        ("Butterworth HPF (n=1)", lambda d0: butterworth_highpass_filter(shape, d0, n=1)),
-        ("Butterworth HPF (n=2)", lambda d0: butterworth_highpass_filter(shape, d0, n=2)),
-        ("Gaussian HPF", lambda d0: gaussian_highpass_filter(shape, d0)),
+        ("Ideal HPF", lambda d0: ideal_highpass_filter(shape, d0), 0.0, 1.0, "viridis"),
+        ("Butterworth HPF (n=1)", lambda d0: butterworth_highpass_filter(shape, d0, n=1), 0.0, 1.0, "viridis"),
+        ("Butterworth HPF (n=2)", lambda d0: butterworth_highpass_filter(shape, d0, n=2), 0.0, 1.0, "viridis"),
+        ("Gaussian HPF", lambda d0: gaussian_highpass_filter(shape, d0), 0.0, 1.0, "viridis"),
+        (
+            f"Highboost (1 + {HIGHBOOST_K:g}*GHPF)",
+            lambda d0: 1.0 + HIGHBOOST_K * gaussian_highpass_filter(shape, d0),
+            1.0,
+            1.0 + HIGHBOOST_K,
+            "plasma",
+        ),
+        (
+            f"Homomorphic (gL={HOMO_GAMMA_L}, gH={HOMO_GAMMA_H})",
+            lambda d0: homomorphic_filter(
+                shape, d0, gamma_l=HOMO_GAMMA_L, gamma_h=HOMO_GAMMA_H, c=HOMO_C
+            ),
+            HOMO_GAMMA_L,
+            HOMO_GAMMA_H,
+            "magma",
+        ),
     ]
-    for r, (label, fn) in enumerate(rows_spec):
+    for r, (label, fn, vmin, vmax, cmap) in enumerate(rows_spec):
         for c, d0 in enumerate(D0_VALUES):
             kernel = fn(d0)
             ax = axes[r, c]
-            ax.imshow(kernel, cmap="viridis", vmin=0.0, vmax=1.0)
+            ax.imshow(kernel, cmap=cmap, vmin=vmin, vmax=vmax)
             ax.set_title(f"{label}\nD0 = {d0}", fontsize=9)
             ax.axis("off")
 
-    # Row 4: Frequency-Domain Laplacian magnitude & 1D radial profile comparison
+    # Row 6: Frequency-Domain Laplacian magnitude & 1D radial profile comparisons
     lap_mag = np.abs(laplacian_frequency_filter(shape))
     lap_norm = lap_mag / lap_mag.max() if lap_mag.max() > 0 else lap_mag
-    axes[4, 0].imshow(lap_norm, cmap="inferno", vmin=0.0, vmax=1.0)
-    axes[4, 0].set_title("Laplacian |H(u,v)| = 4*pi^2*D^2\n(Normalized)", fontsize=9)
-    axes[4, 0].axis("off")
+    axes[6, 0].imshow(lap_norm, cmap="inferno", vmin=0.0, vmax=1.0)
+    axes[6, 0].set_title("Laplacian |H(u,v)| = 4*pi^2*D^2\n(Normalized)", fontsize=9)
+    axes[6, 0].axis("off")
 
-    # 1D radial cross-sections at D0 = 30
     d_max = shape[1] // 2
     r_axis = np.arange(d_max, dtype=np.float64)
     d0_ref = 30.0
-    axes[4, 1].plot(r_axis, (r_axis > d0_ref).astype(float), label="Ideal")
-    axes[4, 1].plot(r_axis, 1.0 - 1.0 / (1.0 + (r_axis / d0_ref) ** 2), label="Butterworth n=1")
-    axes[4, 1].plot(r_axis, 1.0 - 1.0 / (1.0 + (r_axis / d0_ref) ** 4), label="Butterworth n=2")
-    axes[4, 1].plot(r_axis, 1.0 - np.exp(-(r_axis ** 2) / (2.0 * d0_ref ** 2)), label="Gaussian")
-    axes[4, 1].set_title("1D Radial Profile (D0=30)", fontsize=9)
-    axes[4, 1].set_xlabel("D(u, v)")
-    axes[4, 1].set_ylabel("H(u, v)")
-    axes[4, 1].legend(fontsize=7, loc="lower right")
-    axes[4, 1].grid(alpha=0.3)
+    ghp_1d = 1.0 - np.exp(-(r_axis ** 2) / (2.0 * d0_ref ** 2))
+    axes[6, 1].plot(r_axis, (r_axis > d0_ref).astype(float), label="Ideal HP")
+    axes[6, 1].plot(r_axis, 1.0 - 1.0 / (1.0 + (r_axis / d0_ref) ** 2), label="Butterworth n=1")
+    axes[6, 1].plot(r_axis, 1.0 - 1.0 / (1.0 + (r_axis / d0_ref) ** 4), label="Butterworth n=2")
+    axes[6, 1].plot(r_axis, ghp_1d, label="Gaussian HP")
+    axes[6, 1].set_title("1D High-Pass Profile (D0=30)", fontsize=9)
+    axes[6, 1].set_xlabel("D(u, v)")
+    axes[6, 1].set_ylabel("H(u, v)")
+    axes[6, 1].legend(fontsize=7, loc="lower right")
+    axes[6, 1].grid(alpha=0.3)
 
-    axes[4, 2].plot(r_axis, (r_axis / r_axis.max()) ** 2, color="crimson")
-    axes[4, 2].set_title("Normalized Laplacian Profile", fontsize=9)
-    axes[4, 2].set_xlabel("D(u, v)")
-    axes[4, 2].set_ylabel("|H| / max|H|")
-    axes[4, 2].grid(alpha=0.3)
+    homo_1d = (HOMO_GAMMA_H - HOMO_GAMMA_L) * (
+        1.0 - np.exp(-HOMO_C * (r_axis ** 2) / (d0_ref ** 2))
+    ) + HOMO_GAMMA_L
+    axes[6, 2].plot(r_axis, 1.0 + ghp_1d, label="Unsharp (k=1)")
+    axes[6, 2].plot(r_axis, 1.0 + HIGHBOOST_K * ghp_1d, label=f"Highboost (k={HIGHBOOST_K:g})")
+    axes[6, 2].plot(r_axis, homo_1d, label="Homomorphic")
+    axes[6, 2].set_title("1D Sharpening & Homomorphic (D0=30)", fontsize=9)
+    axes[6, 2].set_xlabel("D(u, v)")
+    axes[6, 2].set_ylabel("H(u, v)")
+    axes[6, 2].legend(fontsize=7, loc="lower right")
+    axes[6, 2].grid(alpha=0.3)
 
     fig.suptitle(
-        "High-Pass & Laplacian Transfer Functions H(u, v)",
+        "Frequency-Domain Sharpening & Homomorphic Transfer Functions H(u, v)",
         fontsize=13,
         fontweight="bold",
     )
-    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.96))
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.97))
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
@@ -257,7 +331,8 @@ def save_image_comparison(
     sharpened_results: dict[str, np.ndarray],
     out_path: Path,
 ) -> None:
-    """Save a visual grid comparing blurred input, spectrum, Laplacian, and all 15 sharpened outputs."""
+    """Save a visual grid comparing blurred input, spectrum, Laplacian, and all 24 sharpened outputs."""
+    hb_tag = str(HIGHBOOST_K).replace(".", "_")
     row_specs = [
         ("Ideal HP", ["IHPF_D0_10", "IHPF_D0_30", "IHPF_D0_60"], [f"D0={d}" for d in D0_VALUES]),
         (
@@ -276,9 +351,24 @@ def save_image_comparison(
             [f"Laplace_c_{str(c).replace('.', '_')}" for c in LAPLACIAN_WEIGHTS],
             [f"c={c:g}" for c in LAPLACIAN_WEIGHTS],
         ),
+        (
+            "Unsharp Mask (k=1)",
+            ["UM_D0_10", "UM_D0_30", "UM_D0_60"],
+            [f"D0={d}" for d in D0_VALUES],
+        ),
+        (
+            f"Highboost (k={HIGHBOOST_K:g})",
+            [f"HB_k{hb_tag}_D0_{d}" for d in D0_VALUES],
+            [f"D0={d}" for d in D0_VALUES],
+        ),
+        (
+            "Homomorphic",
+            ["Homo_D0_10", "Homo_D0_30", "Homo_D0_60"],
+            [f"D0={d}" for d in D0_VALUES],
+        ),
     ]
 
-    fig, axes = plt.subplots(6, 3, figsize=(10.5, 19))
+    fig, axes = plt.subplots(9, 3, figsize=(10.5, 28))
     axes[0, 0].imshow(blurred_input, cmap="gray", vmin=0, vmax=255)
     axes[0, 0].set_title("Blurred Input", fontsize=9, fontweight="bold")
     axes[0, 1].imshow(spectrum_vis, cmap="gray", vmin=0, vmax=255)
@@ -297,9 +387,9 @@ def save_image_comparison(
         ax.set_yticks([])
 
     fig.suptitle(f"Frequency-Domain Sharpening: {stem}", fontsize=13, fontweight="bold")
-    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.97))
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.98))
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=140)
+    fig.savefig(out_path, dpi=130)
     plt.close(fig)
 
 
@@ -338,10 +428,14 @@ def run_pipeline(
         lap_vis: np.ndarray | None = None
 
         for variant in variants:
-            cache_key = (
-                img.shape,
-                "Laplace" if variant.kind == "laplace" else variant.file_tag,
-            )
+            if variant.kind == "laplace":
+                cache_key = (img.shape, "Laplace")
+            elif variant.kind == "homomorphic":
+                cache_key = (img.shape, f"Homomorphic_{int(variant.d0_value)}")
+            elif variant.folder_name in ("Unsharp_Masking", "Highboost_Filtering"):
+                cache_key = (img.shape, f"GHPF_D0_{int(variant.d0_value)}")
+            else:
+                cache_key = (img.shape, variant.file_tag)
             if cache_key not in kernel_cache:
                 kernel_cache[cache_key] = variant.kernel_fn(img.shape)
             kernel = kernel_cache[cache_key]
@@ -352,6 +446,15 @@ def run_pipeline(
                     kernel,
                     boost=variant.param_value,
                     shifted_dft=shifted_dft,
+                )
+            elif variant.kind == "homomorphic":
+                sharpened_img, _, _ = apply_homomorphic_filtering(
+                    img,
+                    d0=variant.d0_value,
+                    gamma_l=HOMO_GAMMA_L,
+                    gamma_h=HOMO_GAMMA_H,
+                    c=HOMO_C,
+                    homo_kernel=kernel,
                 )
             else:
                 sharpened_img, lap_norm, _ = sharpen_with_laplacian(

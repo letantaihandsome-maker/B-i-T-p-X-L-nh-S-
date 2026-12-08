@@ -12,14 +12,20 @@ import numpy as np
 
 from create_dataset import generate_mini_dataset
 from frequency_filters import (
+    apply_highboost_filtering,
+    apply_homomorphic_filtering,
+    apply_unsharp_masking,
     butterworth_highpass_filter,
     compute_centered_dft,
     gaussian_highpass_filter,
+    highboost_filter,
+    homomorphic_filter,
     ideal_highpass_filter,
     inverse_centered_dft,
     laplacian_frequency_filter,
     sharpen_with_highpass,
     sharpen_with_laplacian,
+    unsharp_masking_filter,
 )
 from main import list_dataset_images, run_pipeline
 
@@ -95,6 +101,42 @@ class TestSharpeningFilters(unittest.TestCase):
         lap_out, _, _ = sharpen_with_laplacian(blurred, c=1.0)
         self.assertGreater(grad_energy(lap_out), base_energy)
 
+        um_out, _, _ = apply_unsharp_masking(blurred, d0=20)
+        hb_out, _, _ = apply_highboost_filtering(blurred, d0=20, k=2.0)
+        self.assertGreater(grad_energy(um_out), base_energy)
+        self.assertGreater(grad_energy(hb_out), grad_energy(um_out))
+
+    def test_homomorphic_sharpens_details_under_uneven_illumination(self) -> None:
+        _, x = np.indices((128, 128), dtype=np.float64)
+        illum = 0.35 + 0.65 * (x / 127.0)
+        refl = np.full((128, 128), 180, dtype=np.uint8)
+        cv2.putText(refl, "DIP", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 1.4, 30, 3)
+        img = np.clip(
+            np.rint(cv2.GaussianBlur(illum * refl.astype(np.float64), (5, 5), 1.2)),
+            0,
+            255,
+        ).astype(np.uint8)
+
+        lap_in = float(cv2.Laplacian(img, cv2.CV_64F).var())
+        homo_out, _, _ = apply_homomorphic_filtering(img, d0=15, gamma_l=0.5, gamma_h=2.0)
+        lap_out = float(cv2.Laplacian(homo_out, cv2.CV_64F).var())
+        self.assertGreater(lap_out, lap_in)
+
+    def test_unsharp_highboost_and_homomorphic_transfer_functions(self) -> None:
+        shape = (64, 64)
+        um = unsharp_masking_filter(shape, d0=15)
+        hb = highboost_filter(shape, d0=15, k=2.0)
+        self.assertAlmostEqual(float(um[32, 32]), 1.0, places=12)
+        self.assertAlmostEqual(float(hb[32, 32]), 1.0, places=12)
+        self.assertTrue(np.all((um >= 1.0) & (um <= 2.0)))
+        self.assertTrue(np.all((hb >= 1.0) & (hb <= 3.0)))
+        self.assertGreater(float(hb[0, 0]), float(um[0, 0]))
+
+        homo = homomorphic_filter(shape, d0=15, gamma_l=0.5, gamma_h=2.0, c=1.0)
+        self.assertAlmostEqual(float(homo[32, 32]), 0.5, places=12)
+        self.assertTrue(np.all((homo >= 0.5) & (homo <= 2.0)))
+        self.assertGreater(float(homo[0, 0]), 1.9)
+
     def test_end_to_end_pipeline_creates_expected_folders_and_counts(self) -> None:
         tmp_root = Path(tempfile.mkdtemp(prefix="dip_ex2_"))
         try:
@@ -110,11 +152,17 @@ class TestSharpeningFilters(unittest.TestCase):
             self.assertEqual(counts["Butterworth_Highpass"], 60)
             self.assertEqual(counts["Gaussian_Highpass"], 30)
             self.assertEqual(counts["Laplace_Frequency"], 30)
+            self.assertEqual(counts["Unsharp_Masking"], 30)
+            self.assertEqual(counts["Highboost_Filtering"], 30)
+            self.assertEqual(counts["Homomorphic_Filtering"], 30)
 
             self.assertEqual(len(list_dataset_images(output_dir / "Ideal_Highpass")), 30)
             self.assertEqual(len(list_dataset_images(output_dir / "Butterworth_Highpass")), 60)
             self.assertEqual(len(list_dataset_images(output_dir / "Gaussian_Highpass")), 30)
             self.assertEqual(len(list_dataset_images(output_dir / "Laplace_Frequency")), 30)
+            self.assertEqual(len(list_dataset_images(output_dir / "Unsharp_Masking")), 30)
+            self.assertEqual(len(list_dataset_images(output_dir / "Highboost_Filtering")), 30)
+            self.assertEqual(len(list_dataset_images(output_dir / "Homomorphic_Filtering")), 30)
             self.assertTrue((vis_dir / "metrics_summary.csv").is_file())
             self.assertTrue((vis_dir / "00_mini_dataset_overview.png").is_file())
             self.assertTrue((vis_dir / "01_filter_transfer_functions.png").is_file())
