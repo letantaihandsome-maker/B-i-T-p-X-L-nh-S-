@@ -1,0 +1,181 @@
+image,filter_folder,filter_variant,mse,psnr_db
+01_checkerboard.png,Ideal_Lowpass,Ideal (D0=10),12100.00,7.30
+01_checkerboard.png,Ideal_Lowpass,Ideal (D0=30),2154.06,14.80
+01_checkerboard.png,Ideal_Lowpass,Ideal (D0=60),953.50,18.34
+01_checkerboard.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),7080.66,9.63
+01_checkerboard.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),2035.05,15.05
+01_checkerboard.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),770.48,19.26
+01_checkerboard.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),8338.22,8.92
+01_checkerboard.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),2152.91,14.80
+01_checkerboard.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),897.01,18.60
+01_checkerboard.png,Gaussian_Lowpass,Gaussian (D0=10),5731.17,10.55
+01_checkerboard.png,Gaussian_Lowpass,Gaussian (D0=30),1747.45,15.71
+01_checkerboard.png,Gaussian_Lowpass,Gaussian (D0=60),580.92,20.49
+02_zone_plate.png,Ideal_Lowpass,Ideal (D0=10),7145.00,9.59
+02_zone_plate.png,Ideal_Lowpass,Ideal (D0=30),6850.83,9.77
+02_zone_plate.png,Ideal_Lowpass,Ideal (D0=60),6069.07,10.30
+02_zone_plate.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),7091.99,9.62
+02_zone_plate.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),6531.96,9.98
+02_zone_plate.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),4931.72,11.20
+02_zone_plate.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),7124.03,9.60
+02_zone_plate.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),6758.48,9.83
+02_zone_plate.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),5686.55,10.58
+02_zone_plate.png,Gaussian_Lowpass,Gaussian (D0=10),7060.59,9.64
+02_zone_plate.png,Gaussian_Lowpass,Gaussian (D0=30),6343.73,10.11
+02_zone_plate.png,Gaussian_Lowpass,Gaussian (D0=60),4025.16,12.08
+03_geometric_shapes.png,Ideal_Lowpass,Ideal (D0=10),1304.02,16.98
+03_geometric_shapes.png,Ideal_Lowpass,Ideal (D0=30),446.41,21.63
+03_geometric_shapes.png,Ideal_Lowpass,Ideal (D0=60),177.29,25.64
+03_geometric_shapes.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),1115.44,17.66
+03_geometric_shapes.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),359.38,22.58
+03_geometric_shapes.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),139.69,26.68
+03_geometric_shapes.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),1202.61,17.33
+03_geometric_shapes.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),392.91,22.19
+03_geometric_shapes.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),157.47,26.16
+03_geometric_shapes.png,Gaussian_Lowpass,Gaussian (D0=10),991.85,18.17
+03_geometric_shapes.png,Gaussian_Lowpass,Gaussian (D0=30),304.38,23.30
+03_geometric_shapes.png,Gaussian_Lowpass,Gaussian (D0=60),113.12,27.60
+04_text_characters.png,Ideal_Lowpass,Ideal (D0=10),1813.47,15.55
+04_text_characters.png,Ideal_Lowpass,Ideal (D0=30),964.95,18.29
+04_text_characters.png,Ideal_Lowpass,Ideal (D0=60),331.12,22.93
+04_text_characters.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),1667.19,15.91
+04_text_characters.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),763.15,19.30
+04_text_characters.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),247.24,24.20
+04_text_characters.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),1762.11,15.67
+04_text_characters.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),863.39,18.77
+04_text_characters.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),277.74,23.69
+04_text_characters.png,Gaussian_Lowpass,Gaussian (D0=10),1557.96,16.21
+04_text_characters.png,Gaussian_Lowpass,Gaussian (D0=30),623.62,20.18
+04_text_characters.png,Gaussian_Lowpass,Gaussian (D0=60),181.10,25.55
+05_siemens_star.png,Ideal_Lowpass,Ideal (D0=10),4855.08,11.27
+05_siemens_star.png,Ideal_Lowpass,Ideal (D0=30),1475.27,16.44
+05_siemens_star.png,Ideal_Lowpass,Ideal (D0=60),632.44,20.12
+05_siemens_star.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),4148.43,11.95
+05_siemens_star.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),1271.51,17.09
+05_siemens_star.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),530.56,20.88
+05_siemens_star.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),4324.91,11.77
+05_siemens_star.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),1347.57,16.84
+05_siemens_star.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),580.69,20.49
+05_siemens_star.png,Gaussian_Lowpass,Gaussian (D0=10),3625.67,12.54
+05_siemens_star.png,Gaussian_Lowpass,Gaussian (D0=30),1116.23,17.65
+05_siemens_star.png,Gaussian_Lowpass,Gaussian (D0=60),425.90,21.84
+06_noisy_shapes.png,Ideal_Lowpass,Ideal (D0=10),787.24,19.17
+06_noisy_shapes.png,Ideal_Lowpass,Ideal (D0=30),611.78,20.26
+06_noisy_shapes.png,Ideal_Lowpass,Ideal (D0=60),499.42,21.15
+06_noisy_shapes.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),746.54,19.40
+06_noisy_shapes.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),567.92,20.59
+06_noisy_shapes.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),392.52,22.19
+06_noisy_shapes.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),764.25,19.30
+06_noisy_shapes.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),594.75,20.39
+06_noisy_shapes.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),456.34,21.54
+06_noisy_shapes.png,Gaussian_Lowpass,Gaussian (D0=10),721.50,19.55
+06_noisy_shapes.png,Gaussian_Lowpass,Gaussian (D0=30),542.01,20.79
+06_noisy_shapes.png,Gaussian_Lowpass,Gaussian (D0=60),314.59,23.15
+07_impulse_portrait.png,Ideal_Lowpass,Ideal (D0=10),1463.01,16.48
+07_impulse_portrait.png,Ideal_Lowpass,Ideal (D0=30),1217.52,17.28
+07_impulse_portrait.png,Ideal_Lowpass,Ideal (D0=60),1014.66,18.07
+07_impulse_portrait.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),1401.85,16.66
+07_impulse_portrait.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),1133.58,17.59
+07_impulse_portrait.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),798.89,19.11
+07_impulse_portrait.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),1425.91,16.59
+07_impulse_portrait.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),1184.44,17.40
+07_impulse_portrait.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),929.29,18.45
+07_impulse_portrait.png,Gaussian_Lowpass,Gaussian (D0=10),1370.80,16.76
+07_impulse_portrait.png,Gaussian_Lowpass,Gaussian (D0=30),1086.16,17.77
+07_impulse_portrait.png,Gaussian_Lowpass,Gaussian (D0=60),641.02,20.06
+08_concentric_rings.png,Ideal_Lowpass,Ideal (D0=10),8528.51,8.82
+08_concentric_rings.png,Ideal_Lowpass,Ideal (D0=30),1958.14,15.21
+08_concentric_rings.png,Ideal_Lowpass,Ideal (D0=60),681.51,19.80
+08_concentric_rings.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),4739.32,11.37
+08_concentric_rings.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),1297.81,17.00
+08_concentric_rings.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),560.44,20.65
+08_concentric_rings.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),5283.02,10.90
+08_concentric_rings.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),1442.66,16.54
+08_concentric_rings.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),637.12,20.09
+08_concentric_rings.png,Gaussian_Lowpass,Gaussian (D0=10),3689.32,12.46
+08_concentric_rings.png,Gaussian_Lowpass,Gaussian (D0=30),1118.13,17.65
+08_concentric_rings.png,Gaussian_Lowpass,Gaussian (D0=60),442.35,21.67
+09_periodic_gratings.png,Ideal_Lowpass,Ideal (D0=10),7049.22,9.65
+09_periodic_gratings.png,Ideal_Lowpass,Ideal (D0=30),1186.16,17.39
+09_periodic_gratings.png,Ideal_Lowpass,Ideal (D0=60),38.48,32.28
+09_periodic_gratings.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),6359.88,10.10
+09_periodic_gratings.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),1297.77,17.00
+09_periodic_gratings.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),94.39,28.38
+09_periodic_gratings.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),6937.14,9.72
+09_periodic_gratings.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),1274.50,17.08
+09_periodic_gratings.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),41.26,31.98
+09_periodic_gratings.png,Gaussian_Lowpass,Gaussian (D0=10),5797.76,10.50
+09_periodic_gratings.png,Gaussian_Lowpass,Gaussian (D0=30),943.58,18.38
+09_periodic_gratings.png,Gaussian_Lowpass,Gaussian (D0=60),115.20,27.52
+10_fingerprint_ridges.png,Ideal_Lowpass,Ideal (D0=10),2022.77,15.07
+10_fingerprint_ridges.png,Ideal_Lowpass,Ideal (D0=30),3.66,42.50
+10_fingerprint_ridges.png,Ideal_Lowpass,Ideal (D0=60),0.87,48.75
+10_fingerprint_ridges.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),1374.42,16.75
+10_fingerprint_ridges.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),27.58,33.72
+10_fingerprint_ridges.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),0.81,49.04
+10_fingerprint_ridges.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),1702.65,15.82
+10_fingerprint_ridges.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),6.43,40.05
+10_fingerprint_ridges.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),0.68,49.80
+10_fingerprint_ridges.png,Gaussian_Lowpass,Gaussian (D0=10),992.01,18.17
+10_fingerprint_ridges.png,Gaussian_Lowpass,Gaussian (D0=30),43.27,31.77
+10_fingerprint_ridges.png,Gaussian_Lowpass,Gaussian (D0=60),3.60,42.57
+11_building_facade.png,Ideal_Lowpass,Ideal (D0=10),852.32,18.82
+11_building_facade.png,Ideal_Lowpass,Ideal (D0=30),391.50,22.20
+11_building_facade.png,Ideal_Lowpass,Ideal (D0=60),226.30,24.58
+11_building_facade.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),689.95,19.74
+11_building_facade.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),329.48,22.95
+11_building_facade.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),166.06,25.93
+11_building_facade.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),755.78,19.35
+11_building_facade.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),358.26,22.59
+11_building_facade.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),197.52,25.17
+11_building_facade.png,Gaussian_Lowpass,Gaussian (D0=10),614.43,20.25
+11_building_facade.png,Gaussian_Lowpass,Gaussian (D0=30),294.79,23.44
+11_building_facade.png,Gaussian_Lowpass,Gaussian (D0=60),123.23,27.22
+12_circuit_board.png,Ideal_Lowpass,Ideal (D0=10),2076.48,14.96
+12_circuit_board.png,Ideal_Lowpass,Ideal (D0=30),963.40,18.29
+12_circuit_board.png,Ideal_Lowpass,Ideal (D0=60),266.96,23.87
+12_circuit_board.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),1820.15,15.53
+12_circuit_board.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),649.45,20.01
+12_circuit_board.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),210.74,24.89
+12_circuit_board.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),2008.55,15.10
+12_circuit_board.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),736.95,19.46
+12_circuit_board.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),222.73,24.65
+12_circuit_board.png,Gaussian_Lowpass,Gaussian (D0=10),1611.82,16.06
+12_circuit_board.png,Gaussian_Lowpass,Gaussian (D0=30),521.80,20.96
+12_circuit_board.png,Gaussian_Lowpass,Gaussian (D0=60),172.51,25.76
+13_brick_texture.png,Ideal_Lowpass,Ideal (D0=10),1028.97,18.01
+13_brick_texture.png,Ideal_Lowpass,Ideal (D0=30),449.74,21.60
+13_brick_texture.png,Ideal_Lowpass,Ideal (D0=60),166.59,25.91
+13_brick_texture.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),863.03,18.77
+13_brick_texture.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),317.13,23.12
+13_brick_texture.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),129.03,27.02
+13_brick_texture.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),923.65,18.48
+13_brick_texture.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),349.22,22.70
+13_brick_texture.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),151.54,26.33
+13_brick_texture.png,Gaussian_Lowpass,Gaussian (D0=10),783.83,19.19
+13_brick_texture.png,Gaussian_Lowpass,Gaussian (D0=30),268.04,23.85
+13_brick_texture.png,Gaussian_Lowpass,Gaussian (D0=60),99.89,28.14
+14_landscape_silhouette.png,Ideal_Lowpass,Ideal (D0=10),288.56,23.53
+14_landscape_silhouette.png,Ideal_Lowpass,Ideal (D0=30),97.08,28.26
+14_landscape_silhouette.png,Ideal_Lowpass,Ideal (D0=60),43.10,31.79
+14_landscape_silhouette.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),248.75,24.17
+14_landscape_silhouette.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),79.19,29.14
+14_landscape_silhouette.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),31.93,33.09
+14_landscape_silhouette.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),266.65,23.87
+14_landscape_silhouette.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),86.81,28.74
+14_landscape_silhouette.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),36.62,32.49
+14_landscape_silhouette.png,Gaussian_Lowpass,Gaussian (D0=10),218.82,24.73
+14_landscape_silhouette.png,Gaussian_Lowpass,Gaussian (D0=30),68.28,29.79
+14_landscape_silhouette.png,Gaussian_Lowpass,Gaussian (D0=60),24.04,34.32
+15_barcode_matrix.png,Ideal_Lowpass,Ideal (D0=10),4169.59,11.93
+15_barcode_matrix.png,Ideal_Lowpass,Ideal (D0=30),1439.69,16.55
+15_barcode_matrix.png,Ideal_Lowpass,Ideal (D0=60),527.06,20.91
+15_barcode_matrix.png,Butterworth_Lowpass,Butterworth n=2 (D0=10),3586.58,12.58
+15_barcode_matrix.png,Butterworth_Lowpass,Butterworth n=2 (D0=30),1146.70,17.54
+15_barcode_matrix.png,Butterworth_Lowpass,Butterworth n=2 (D0=60),418.38,21.92
+15_barcode_matrix.png,Butterworth_Lowpass,Butterworth n=4 (D0=10),3950.35,12.16
+15_barcode_matrix.png,Butterworth_Lowpass,Butterworth n=4 (D0=30),1230.15,17.23
+15_barcode_matrix.png,Butterworth_Lowpass,Butterworth n=4 (D0=60),472.87,21.38
+15_barcode_matrix.png,Gaussian_Lowpass,Gaussian (D0=10),3150.55,13.15
+15_barcode_matrix.png,Gaussian_Lowpass,Gaussian (D0=30),970.39,18.26
+15_barcode_matrix.png,Gaussian_Lowpass,Gaussian (D0=60),316.52,23.13
